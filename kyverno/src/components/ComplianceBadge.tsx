@@ -15,7 +15,7 @@
  */
 
 import { Icon } from '@iconify/react';
-import { K8s } from '@kinvolk/headlamp-plugin/lib';
+import { K8s, useTranslation } from '@kinvolk/headlamp-plugin/lib';
 import { Badge, Box, IconButton, Link, Menu, Tooltip, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 import { useHistory } from 'react-router-dom';
@@ -101,6 +101,7 @@ export function PureComplianceBadge({
   isLoading,
   onViewViolations,
 }: PureComplianceBadgeProps) {
+  const { t } = useTranslation();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleOpen = (event: React.MouseEvent<HTMLElement>) => {
@@ -119,13 +120,14 @@ export function PureComplianceBadge({
 
   const violationCount = counts.fail + counts.error + counts.warn;
   const total = counts.pass + counts.fail + counts.warn + counts.error + counts.skip;
-  const compliancePct = total > 0 ? Math.round((counts.pass / total) * 100) : 100;
+  const hasData = total > 0;
+  const compliancePct = hasData ? Math.round((counts.pass / total) * 100) : 0;
 
   const badgeColor = violationCount > 0 ? 'error' : 'success';
 
   return (
     <>
-      <Tooltip title="Kyverno Compliance">
+      <Tooltip title={t('Kyverno Compliance')}>
         <IconButton onClick={handleOpen} size="small" sx={{ color: 'inherit' }}>
           <Badge badgeContent={violationCount || undefined} color={badgeColor} max={999}>
             <Icon icon="kyverno:logo" width="24" />
@@ -143,33 +145,39 @@ export function PureComplianceBadge({
         }}
       >
         <Typography variant="subtitle2" sx={{ mb: 1.5 }}>
-          Kyverno Compliance
+          {t('Kyverno Compliance')}
         </Typography>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-          <Typography
-            variant="body2"
-            color={
-              compliancePct >= 90
-                ? 'success.main'
-                : compliancePct >= 70
-                ? 'warning.main'
-                : 'error.main'
-            }
-          >
-            {compliancePct}% compliant
+        {!hasData ? (
+          <Typography variant="body2" color="text.secondary">
+            {t('No policy reports yet.')}
           </Typography>
-          <Typography variant="body2">Pass: {counts.pass}</Typography>
-          <Typography variant="body2" color={counts.fail > 0 ? 'error.main' : 'text.secondary'}>
-            Fail: {counts.fail}
-          </Typography>
-          <Typography variant="body2" color={counts.warn > 0 ? 'warning.main' : 'text.secondary'}>
-            Warn: {counts.warn}
-          </Typography>
-          <Typography variant="body2" color={counts.error > 0 ? 'error.main' : 'text.secondary'}>
-            Error: {counts.error}
-          </Typography>
-          <Typography variant="body2">Skip: {counts.skip}</Typography>
-        </Box>
+        ) : (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+            <Typography
+              variant="body2"
+              color={
+                compliancePct >= 90
+                  ? 'success.main'
+                  : compliancePct >= 70
+                  ? 'warning.main'
+                  : 'error.main'
+              }
+            >
+              {t('{{pct}}% compliant', { pct: compliancePct })}
+            </Typography>
+            <Typography variant="body2">{t('Pass: {{count}}', { count: counts.pass })}</Typography>
+            <Typography variant="body2" color={counts.fail > 0 ? 'error.main' : 'text.secondary'}>
+              {t('Fail: {{count}}', { count: counts.fail })}
+            </Typography>
+            <Typography variant="body2" color={counts.warn > 0 ? 'warning.main' : 'text.secondary'}>
+              {t('Warn: {{count}}', { count: counts.warn })}
+            </Typography>
+            <Typography variant="body2" color={counts.error > 0 ? 'error.main' : 'text.secondary'}>
+              {t('Error: {{count}}', { count: counts.error })}
+            </Typography>
+            <Typography variant="body2">{t('Skip: {{count}}', { count: counts.skip })}</Typography>
+          </Box>
+        )}
         <Box sx={{ mt: 1.5 }}>
           <Link
             component="button"
@@ -180,7 +188,7 @@ export function PureComplianceBadge({
             underline="hover"
             variant="body2"
           >
-            View all violations
+            {t('View all violations')}
           </Link>
         </Box>
       </Menu>
